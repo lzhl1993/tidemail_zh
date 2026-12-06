@@ -227,7 +227,7 @@ var translations = map[string]string{
 	"Loading…":                    "加载中…",
 	"No messages":                 "暂无邮件",
 	"No results":                  "无结果",
-	"accounts":                    "个账户",
+	"accounts":                    "账户",
 	"  press M to add accounts":   "  按 M 添加账户",
 	"  ＋ press M to add accounts": "  ＋ 按 M 添加账户",
 	"Search":                      "搜索",

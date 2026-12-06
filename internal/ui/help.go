@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/allisonhere/tidemail/internal/i18n"
 	"github.com/charmbracelet/bubbles/key"
 	"github.com/charmbracelet/lipgloss"
 )
@@ -424,14 +425,15 @@ func helpSectionLines(s helpSection, width int, chrome managerChrome, wrap bool)
 	descW := max(1, width-keyW)
 	lines := []string{renderSoftGroupTitle(s.name, width, chrome)}
 	for _, e := range s.entries {
-		parts := []string{e.desc}
+		desc := i18n.T(e.desc)
+		parts := []string{desc}
 		if wrap {
-			parts = strings.Split(wrapWords(e.desc, max(1, descW-1)), "\n")
+			parts = strings.Split(wrapWords(desc, max(1, descW-1)), "\n")
 		}
 		for i, part := range parts {
 			k := ""
 			if i == 0 {
-				k = e.key
+				k = i18n.T(e.key)
 			}
 			keyCell := lipgloss.NewStyle().Background(chrome.baseBg).Foreground(chrome.text).Width(keyW).Render(truncate(" "+k, max(1, keyW-1)))
 			descCell := lipgloss.NewStyle().Background(chrome.baseBg).Foreground(chrome.muted).Render(part)
@@ -494,7 +496,7 @@ func renderHelpCategories(sections []helpSection, cat int, focused bool, width, 
 	}
 	rows := make([]string, 0, height)
 	for i := start; i < len(sections) && len(rows) < height; i++ {
-		label := truncate(sections[i].name, max(1, width-4))
+		label := truncate(i18n.T(sections[i].name), max(1, width-4))
 		n := len(rows)
 		switch {
 		case i == cat && focused:

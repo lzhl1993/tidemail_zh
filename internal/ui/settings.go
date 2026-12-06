@@ -2297,7 +2297,7 @@ func (s Settings) viewSectionBody(width int, chrome managerChrome) settingsSecti
 		if !s.update.publishedAt.IsZero() {
 			b.addValue("Published", s.update.publishedAt.Format("Jan 2, 2006"), false)
 		}
-		b.addValue("Status", s.update.statusLabel(), false)
+		b.addValue("Status", i18n.T(s.update.statusLabel()), false)
 		if s.update.summary != "" {
 			summaryIndent := "  "
 			sumW := max(1, b.contentW-lipgloss.Width(summaryIndent))
@@ -2526,6 +2526,7 @@ func (b *settingsFormBuilder) addSupportSection() []int {
 }
 
 func (b *settingsFormBuilder) addSupportCentered(label string, fg lipgloss.Color, bold bool) {
+	label = i18n.T(label)
 	style := lipgloss.NewStyle().Background(b.chrome.baseBg).Foreground(fg).Bold(bold).
 		Width(b.contentW).Align(lipgloss.Center)
 	for _, line := range wrapShellCommand(label, b.contentW) {
@@ -2568,9 +2569,9 @@ func (s Settings) renderSupportHeart(width int, chrome managerChrome) string {
 }
 
 func (s Settings) renderSupportThanks(width int, chrome managerChrome) string {
-	label := "Thank you for supporting Tidemail -allie"
+	label := i18n.T("Thank you for supporting Tidemail -allie")
 	if lipgloss.Width(label) > width {
-		label = "Thanks -allie"
+		label = i18n.T("Thanks -allie")
 	}
 	return lipgloss.NewStyle().Background(chrome.baseBg).Foreground(chrome.muted).
 		Width(width).Align(lipgloss.Center).Render(truncate(label, width))
@@ -2617,13 +2618,13 @@ func (b *settingsFormBuilder) addLine(line string) {
 }
 
 func (b *settingsFormBuilder) addHint(text string) {
-	for _, line := range renderFormHintLines(b.hintIndent+text, b.contentW, b.chrome, false) {
+	for _, line := range renderFormHintLines(b.hintIndent+i18n.T(text), b.contentW, b.chrome, false) {
 		b.addLine(line)
 	}
 }
 
 func (b *settingsFormBuilder) addFieldHint(field settingsField, text string) {
-	for _, line := range renderFormHintLines(b.hintIndent+text, b.contentW, b.chrome, b.s.focusedField == field) {
+	for _, line := range renderFormHintLines(b.hintIndent+i18n.T(text), b.contentW, b.chrome, b.s.focusedField == field) {
 		b.addLine(line)
 	}
 }
@@ -2631,7 +2632,7 @@ func (b *settingsFormBuilder) addFieldHint(field settingsField, text string) {
 // addFieldHintMarked renders a field hint whose leading marker carries a
 // semantic color. Focus brightens the body without changing the marker.
 func (b *settingsFormBuilder) addFieldHintMarked(field settingsField, text, marker string, markerFg lipgloss.Color) {
-	for _, line := range renderFormHintLinesColored(b.hintIndent+text, b.contentW, b.chrome, marker, markerFg, b.s.focusedField == field) {
+	for _, line := range renderFormHintLinesColored(b.hintIndent+i18n.T(text), b.contentW, b.chrome, marker, markerFg, b.s.focusedField == field) {
 		b.addLine(line)
 	}
 }
@@ -3262,7 +3263,7 @@ func (s Settings) renderActionRow(label, hint string, focused bool, width int, c
 	badge := s.renderBadge("ENTER", focused, chrome)
 	hintText := ""
 	if hint != "" {
-		hintText = "  " + hint
+		hintText = "  " + i18n.T(hint)
 	}
 	controlW := max(1, width-2-labelW)
 	control := badge + renderFormInlineStatus(hintText, max(1, controlW-lipgloss.Width(badge)), chrome)
@@ -3651,7 +3652,7 @@ func (s Settings) renderAboutHero(width int, chrome managerChrome) string {
 	contentW := max(1, panelW-2)
 
 	titleTxt := "TIDEMAIL"
-	tagline := "your mail, your rules"
+	tagline := i18n.T("your mail, your rules")
 
 	titleCentered := aboutCenterText(titleTxt, contentW)
 	taglineCentered := aboutCenterText(tagline, contentW)
@@ -3888,6 +3889,7 @@ func lerp(from, to, amount float64) float64 {
 }
 
 func renderSettingsLinkButton(label string, buttonWidth int, focused bool, background lipgloss.Color, chrome managerChrome) string {
+	label = i18n.T(label)
 	bg := background
 	fg := chrome.accent
 	if focused {
@@ -3945,7 +3947,7 @@ func (s Settings) renderAboutClosingNote(width int, chrome managerChrome) string
 		Italic(true).
 		Width(max(1, width)).
 		Align(lipgloss.Center).
-		Render("Thanks for taking a look -allie")
+		Render(i18n.T("Thanks for taking a look -allie"))
 
 	focused := s.focusedField == sfAboutHeart
 	heartText := "  ❤  "

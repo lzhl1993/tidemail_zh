@@ -3,6 +3,7 @@ package ui
 import (
 	"strings"
 
+	"github.com/allisonhere/tidemail/internal/i18n"
 	"github.com/charmbracelet/lipgloss"
 )
 
@@ -77,7 +78,7 @@ func (s Settings) renderChangelogSection(width int, chrome managerChrome) settin
 
 	blocks := parseChangelog(changelogSource)
 	if len(blocks) == 0 {
-		return settingsSectionBody{lines: []string{line("No changelog is bundled with this build.", chrome.muted, false)}}
+		return settingsSectionBody{lines: []string{line(i18n.T("No changelog is bundled with this build."), chrome.muted, false)}}
 	}
 
 	var lines []string

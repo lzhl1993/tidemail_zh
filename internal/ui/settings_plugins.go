@@ -3,6 +3,7 @@ package ui
 import (
 	"strings"
 
+	"github.com/allisonhere/tidemail/internal/i18n"
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
@@ -104,7 +105,7 @@ func (m Model) settingsPluginContent(width int, chrome managerChrome) ([]string,
 	}
 	lines, starts := m.pluginListLines(width, chrome)
 	if len(lines) == 0 {
-		lines = []string{"No plugins installed."}
+		lines = []string{i18n.T("No plugins installed.")}
 	}
 	anchor := 0
 	if m.plugins.listCursor >= 0 && m.plugins.listCursor < len(starts) {
