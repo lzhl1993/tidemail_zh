@@ -733,6 +733,7 @@ func DefaultConfig() Config {
 		ThemeDark:  DefaultDarkTheme,
 		Display: DisplayConfig{
 			Icons:                   true,
+			MouseSupport:            true,
 			ShowPaneHeaders:         true,
 			ShowMessageTagsInHeader: true,
 			ShowNeedsYou:            true,
@@ -760,7 +761,7 @@ func DefaultConfig() Config {
 			CLISignature:            true,
 		},
 		Updates: UpdatesConfig{
-			CheckOnStartup:     true,
+			CheckOnStartup:     false,
 			CheckIntervalHours: 24,
 		},
 		Feed: FeedConfig{

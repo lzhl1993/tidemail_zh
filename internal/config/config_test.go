@@ -140,11 +140,14 @@ func TestNormalizeDisplayDensity(t *testing.T) {
 
 func TestDefaultConfigIncludesUpdateDefaults(t *testing.T) {
 	cfg := DefaultConfig()
-	if !cfg.Updates.CheckOnStartup {
-		t.Fatal("expected update checks to be enabled by default")
+	if cfg.Updates.CheckOnStartup {
+		t.Fatal("expected update checks to be disabled by default")
 	}
 	if cfg.Updates.CheckIntervalHours != 24 {
 		t.Fatalf("expected 24 hour update interval, got %d", cfg.Updates.CheckIntervalHours)
+	}
+	if !cfg.Display.MouseSupport {
+		t.Fatal("expected mouse support to be enabled by default")
 	}
 	if cfg.Display.UnreadFirst {
 		t.Fatal("expected unread-first ordering to be disabled by default")
