@@ -5,6 +5,7 @@ import (
 	"os"
 	"strings"
 
+	"github.com/allisonhere/tidemail/internal/i18n"
 	"github.com/allisonhere/tidemail/internal/update"
 	"github.com/charmbracelet/lipgloss"
 )
@@ -429,7 +430,7 @@ func (m Model) renderCommandPalette(width int, chrome managerChrome) string {
 				fg = chrome.text
 			}
 			labelW := max(1, width-4-2) // minus the 2-cell rail
-			label := lipgloss.NewStyle().Background(chrome.baseBg).Foreground(fg).Render(" " + truncate(item.label, max(1, labelW-1)))
+			label := lipgloss.NewStyle().Background(chrome.baseBg).Foreground(fg).Render(" " + truncate(i18n.T(item.label), max(1, labelW-1)))
 			rows = append(rows, listRowHit(i, m.commandCursor, softRail(chrome, selected, chrome.baseBg)+padStyled(label, labelW, chrome.baseBg)))
 		}
 	}

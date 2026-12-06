@@ -4,6 +4,7 @@ import (
 	"os"
 	"testing"
 
+	"github.com/allisonhere/tidemail/internal/i18n"
 	tea "github.com/charmbracelet/bubbletea"
 )
 
@@ -47,6 +48,11 @@ func TestMain(m *testing.M) {
 	// deterministic. Tests for the graphics path construct capabilities
 	// directly.
 	os.Setenv("TIDEMAIL_IMAGE_PROTOCOL", "none")
+
+	// Keep the original English strings visible to the test suite. The Chinese
+	// localization is a display layer applied at render time; upstream tests
+	// assert on English literals, so disabling it here keeps them meaningful.
+	i18n.Enabled = false
 
 	// The system clipboard is global to the user. Every clipboard seam gets an
 	// in-memory stand-in so a test run can never overwrite what the developer

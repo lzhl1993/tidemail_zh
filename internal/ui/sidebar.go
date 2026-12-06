@@ -8,6 +8,7 @@ import (
 
 	"github.com/allisonhere/tidemail/internal/config"
 	"github.com/allisonhere/tidemail/internal/db"
+	"github.com/allisonhere/tidemail/internal/i18n"
 	"github.com/charmbracelet/bubbles/viewport"
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
@@ -712,6 +713,7 @@ func (m Model) sidebarSelectedBadgeStyle(accent lipgloss.Color) lipgloss.Style {
 }
 
 func renderFeedRow(prefix, title, badge string, width int) string {
+	title = i18n.T(title)
 	prefixW := lipgloss.Width(prefix)
 	badgeW := lipgloss.Width(badge)
 	gapW := 0
@@ -894,7 +896,7 @@ func (m *Model) renderSidebarMailboxRow(mb db.Mailbox, row sidebarRow, selected 
 	if m.syncRow[mb.ID] || m.syncVisible[mb.ID] {
 		prefix = "    " + m.spinner.View() + " "
 	}
-	line := renderFeedRow(indent+prefix, title, badge, width)
+	line := renderFeedRow(indent+prefix, i18n.TranslateWords(title), badge, width)
 	style := m.mailboxAccentStyle(mb, selected)
 	return style.Width(width).Render(line)
 }
@@ -920,18 +922,19 @@ func (m *Model) iconsEnabled() bool {
 
 func (m *Model) headerLabel(label string) string {
 	if !m.iconsEnabled() {
-		return label
+		return i18n.T(label)
 	}
 	switch label {
 	case "Accounts":
-		return "◉ Accounts"
+		return "◉ " + i18n.T(label)
 	case "Content":
-		return "▣ Content"
+		return "▣ " + i18n.T(label)
 	}
 	if strings.HasPrefix(label, "Messages") {
-		return strings.Replace(label, "Messages", "≣ Messages", 1)
+		translated := i18n.T("Messages") + i18n.T(label[len("Messages"):])
+		return "≣ " + translated
 	}
-	return label
+	return i18n.T(label)
 }
 
 func (m Model) mailboxRowPrefix(selected bool) string {

@@ -15,6 +15,7 @@ import (
 	"github.com/allisonhere/tidemail/internal/ai"
 	"github.com/allisonhere/tidemail/internal/appearance"
 	"github.com/allisonhere/tidemail/internal/config"
+	"github.com/allisonhere/tidemail/internal/i18n"
 	"github.com/allisonhere/tidemail/internal/termimage"
 	"github.com/allisonhere/tidemail/internal/update"
 )
@@ -2094,7 +2095,7 @@ func (s Settings) viewSectionsPane(width, height int, chrome managerChrome) stri
 		if i > 0 {
 			rows = append(rows, blank)
 		}
-		rows = append(rows, markHit(settingsHitSection+strconv.Itoa(i), s.renderSectionNavRow(width, label, subtitle, selected, s.focusedPane == settingsPaneSidebar, chrome)))
+		rows = append(rows, markHit(settingsHitSection+strconv.Itoa(i), s.renderSectionNavRow(width, i18n.T(label), subtitle, selected, s.focusedPane == settingsPaneSidebar, chrome)))
 	}
 	body := lipgloss.JoinVertical(lipgloss.Left, rows...)
 	section := clampView(body, width, height, chrome.baseBg)
@@ -2110,7 +2111,7 @@ func (s *Settings) viewSectionPane(width, height int, chrome managerChrome) stri
 			Render(s.scrollSectionBody(body, width, height, paneBg))
 	}
 	s.detailHeight = height - 2 // title row + gap
-	title := titleCaseSectionLabel(settingsSectionLabels[s.activeSection])
+	title := titleCaseSectionLabel(i18n.T(settingsSectionLabels[s.activeSection]))
 	body := s.viewSectionBody(width, chrome)
 	titleBg := chrome.baseBg
 	titleFg := chrome.accent
@@ -2660,20 +2661,20 @@ func (b *settingsFormBuilder) addBackLink() {
 }
 
 func (b *settingsFormBuilder) addGroup(label string) {
-	b.addLine(renderSoftGroupTitle(label, b.contentW, b.chrome))
+	b.addLine(renderSoftGroupTitle(i18n.T(label), b.contentW, b.chrome))
 	b.addBlank()
 }
 
 func (b *settingsFormBuilder) addControl(label string, field settingsField, control string) {
 	b.markAnchor(field)
-	b.addLine(renderSoftRow(label, b.s.focusedField == field, control, b.contentW, b.labelW, b.chrome))
+	b.addLine(renderSoftRow(i18n.T(label), b.s.focusedField == field, control, b.contentW, b.labelW, b.chrome))
 	b.addBlank()
 }
 
 func (b *settingsFormBuilder) addToggle(label string, on bool, field settingsField) {
 	focused := b.s.focusedField == field
 	b.markAnchorKind(field, settingsHitToggle)
-	b.addLine(b.s.renderToggle(label, on, focused, b.width, b.chrome))
+	b.addLine(b.s.renderToggle(i18n.T(label), on, focused, b.width, b.chrome))
 	if hint := b.s.fieldHint(field); hint != "" {
 		b.addFieldHint(field, hint)
 	}
@@ -2687,7 +2688,7 @@ func (b *settingsFormBuilder) addInput(label string, input textinput.Model, fiel
 	fieldW := min(controlW, b.s.inputWidth(field, controlW))
 	control := renderInsetControl(renderTextInput(input, fieldW, focused, false, b.chrome), rowFieldW, 2, b.chrome)
 	b.markAnchor(field)
-	b.addLine(renderSoftRow(label, focused, control, b.contentW, b.labelW, b.chrome))
+	b.addLine(renderSoftRow(i18n.T(label), focused, control, b.contentW, b.labelW, b.chrome))
 	if hint := b.s.fieldHint(field); hint != "" {
 		b.addFieldHint(field, hint)
 	}

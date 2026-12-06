@@ -3,6 +3,7 @@ package ui
 import (
 	"strings"
 
+	"github.com/allisonhere/tidemail/internal/i18n"
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 )
@@ -199,7 +200,7 @@ func (m Model) renderContextMenu(base string) string {
 		if !it.enabled {
 			fg = chrome.muted
 		}
-		label := lipgloss.NewStyle().Background(chrome.baseBg).Foreground(fg).Render(" " + truncate(it.label, max(1, inner-3)))
+		label := lipgloss.NewStyle().Background(chrome.baseBg).Foreground(fg).Render(" " + truncate(i18n.T(it.label), max(1, inner-3)))
 		rows = append(rows, softRail(chrome, selected, chrome.baseBg)+padStyled(label, inner-2, chrome.baseBg))
 	}
 	border := lipgloss.RoundedBorder()
