@@ -62,7 +62,7 @@ func (m *Model) renderAccountsPane() string {
 			lipgloss.Color(m.styles.Theme.Dimmed),
 		).Render(m.emptyAccountsHint()))
 	}
-	footer := fmt.Sprintf("  %d accounts", len(m.accounts))
+	footer := fmt.Sprintf("  %d %s", len(m.accounts), i18n.T("accounts"))
 	footer = m.styles.ArticleRead.Width(innerW).Render(footer)
 	bodyHeight := max(0, m.accountsPaneContentHeight()-m.styles.ListItemLineStride())
 	for viewLineCount(rows) < bodyHeight {
@@ -958,12 +958,12 @@ func (m Model) mailboxRowPrefix(selected bool) string {
 
 func (m Model) emptyAccountsHint() string {
 	if m.styles.PlainUI {
-		return "  press M to add accounts"
+		return i18n.T("  press M to add accounts")
 	}
 	if m.iconsEnabled() {
-		return "  ＋ press M to add accounts"
+		return i18n.T("  ＋ press M to add accounts")
 	}
-	return "  press M to add accounts"
+	return i18n.T("  press M to add accounts")
 }
 
 // helpSectionsFiltered is the help categories matching the search, if any.

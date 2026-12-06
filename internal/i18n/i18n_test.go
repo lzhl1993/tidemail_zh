@@ -4,11 +4,11 @@ import "testing"
 
 func TestT(t *testing.T) {
 	cases := map[string]string{
-		"Inbox":     "收件箱",
-		"Settings":  "设置",
-		"Outbox":    "发件箱",
-		"Archive":   "归档",
-		"Accounts":  "账户",
+		"Inbox":    "收件箱",
+		"Settings": "设置",
+		"Outbox":   "发件箱",
+		"Archive":  "归档",
+		"Accounts": "账户",
 	}
 	for in, want := range cases {
 		if got := T(in); got != want {

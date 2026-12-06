@@ -20,6 +20,7 @@ import (
 	"github.com/allisonhere/tidemail/internal/auth"
 	"github.com/allisonhere/tidemail/internal/config"
 	"github.com/allisonhere/tidemail/internal/db"
+	"github.com/allisonhere/tidemail/internal/i18n"
 	imapClient "github.com/allisonhere/tidemail/internal/imap"
 	"github.com/allisonhere/tidemail/internal/notify"
 	"github.com/allisonhere/tidemail/internal/update"
@@ -4303,7 +4304,7 @@ func (m Model) renderPaneHint(p pane) string {
 	if hint == "" {
 		return ""
 	}
-	return hint
+	return i18n.THint(hint)
 }
 
 func (m *Model) keyHint(binding key.Binding) string {
@@ -4348,7 +4349,7 @@ func (m Model) statusBarKeyHintStrip() string {
 		if keyStr == "" {
 			keyStr = "?"
 		}
-		return markHintPairs(m.styles.StatusHint.Render(keyStr+" "+desc), keyStr)
+		return markHintPairs(m.styles.StatusHint.Render(keyStr+" "+i18n.THint(desc)), keyStr)
 	}
 	parts := []string{seg(k.Command), seg(k.AccountManager), seg(k.Settings), seg(k.Search), seg(k.Help)}
 	if m.pgpHintApplies() {
