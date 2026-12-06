@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/charmbracelet/lipgloss"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // Shared drawing primitives for the animated Settings scenes (About's Ocean
@@ -116,13 +117,43 @@ func (c *sceneCanvas) centerText(y int, s string, fg sceneRGB) int {
 	return c.textAt(c.w/2, y, s, fg)
 }
 
-// textAt centers s on column cx.
-func (c *sceneCanvas) textAt(cx, y int, s string, fg sceneRGB) int {
-	x := cx - len([]rune(s))/2
-	for i, r := range []rune(s) {
-		c.put(x+i, y, r, fg)
+// putRune writes a single rune at x, occupying two cells when the glyph is
+// double width (CJK, emoji) so centred labels stay aligned. It returns the
+// number of cells consumed.
+func (c *sceneCanvas) putRune(x, y int, r rune, fg, bg sceneRGB, bold bool) int {
+	w := ansi.StringWidth(string(r))
+	if w <= 0 {
+		return 0
 	}
-	return x
+	if p := c.at(x, y); p != nil {
+		*p = sceneCell{ch: r, fg: fg, bg: bg, bold: bold}
+	}
+	if w > 1 {
+		if q := c.at(x+1, y); q != nil {
+			*q = sceneCell{ch: sceneWideCont, fg: fg, bg: bg, bold: bold}
+		}
+	}
+	return w
+}
+
+// textAt centers s on column cx. It is display-width aware so double-width
+// glyphs (CJK, emoji) occupy two cells and stay centered.
+func (c *sceneCanvas) textAt(cx, y int, s string, fg sceneRGB) int {
+	x := cx - ansi.StringWidth(s)/2
+	startX := x
+	for _, r := range s {
+		w := ansi.StringWidth(string(r))
+		if w <= 0 {
+			continue
+		}
+		if w == 1 {
+			c.put(x, y, r, fg)
+		} else {
+			c.putWide(x, y, r, fg)
+		}
+		x += w
+	}
+	return startX
 }
 
 // plot sets one half-block pixel: each cell is two pixels tall, drawn as ▀

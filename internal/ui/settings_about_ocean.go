@@ -5,7 +5,9 @@ import (
 	"strings"
 	"time"
 
+	"github.com/allisonhere/tidemail/internal/i18n"
 	tea "github.com/charmbracelet/bubbletea"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // Settings → About, "Ocean night": a night sky with twinkling stars, a
@@ -217,9 +219,9 @@ func (s Settings) renderAboutOceanSection(width int, chrome managerChrome) setti
 			}
 		}
 	} else {
-		c.centerText(l.tagY, "your mail, your rules", sceneLerp(sky(l.tagY), oceanTagline, textFade))
+		c.centerText(l.tagY, i18n.T("your mail, your rules"), sceneLerp(sky(l.tagY), oceanTagline, textFade))
 	}
-	ver := "terminal information delivery engine"
+	ver := i18n.T("terminal information delivery engine")
 	if v := strings.TrimSpace(s.update.currentVersion); v != "" {
 		ver += " · " + v
 	}
@@ -227,7 +229,7 @@ func (s Settings) renderAboutOceanSection(width int, chrome managerChrome) setti
 		ver = strings.TrimSpace(s.update.currentVersion)
 	}
 	c.centerText(l.verY, ver, sceneLerp(sky(l.verY), oceanDim, textFade))
-	c.centerText(l.signY, "Thanks for taking a look -allie", sceneLerp(sky(l.signY), oceanSignoff, sceneEase(f, 20, 36)))
+	c.centerText(l.signY, i18n.T("Thanks for taking a look -allie"), sceneLerp(sky(l.signY), oceanSignoff, sceneEase(f, 20, 36)))
 
 	// Heart: always visible so keyboard focus is never invisible mid-intro.
 	heartFocused := s.focusedField == sfAboutHeart
@@ -374,24 +376,24 @@ func oceanButtons(c *sceneCanvas, y int, focused settingsField, fade float64) {
 	if c.w < total+2 {
 		parts := make([]string, len(oceanLinkButtons))
 		for i, b := range oceanLinkButtons {
-			parts[i] = "[" + b.short + "]"
+			parts[i] = "[" + i18n.T(b.short) + "]"
 		}
 		row := strings.Join(parts, " ")
-		x := (c.w - len(row)) / 2
+		x := (c.w - ansi.StringWidth(row)) / 2
 		for _, b := range oceanLinkButtons {
-			label := "[" + b.short + "]"
-			for i, r := range label {
-				p := c.at(x+i, y+1)
-				if p == nil {
-					continue
-				}
+			label := "[" + i18n.T(b.short) + "]"
+			for _, r := range label {
 				if b.field == focused {
-					*p = sceneCell{ch: r, fg: oceanAccentFg, bg: oceanAccent, bold: true}
+					x += c.putRune(x, y+1, r, oceanAccentFg, oceanAccent, true)
 				} else {
-					c.put(x+i, y+1, r, sceneLerp(p.bg, oceanLabel, fade))
+					bg := sceneRGB{}
+					if p := c.at(x, y+1); p != nil {
+						bg = p.bg
+					}
+					x += c.putRune(x, y+1, r, sceneLerp(bg, oceanLabel, fade), bg, false)
 				}
 			}
-			x += len(label) + 1
+			x++
 		}
 		return
 	}
@@ -432,14 +434,17 @@ func oceanButtons(c *sceneCanvas, y int, focused settingsField, fade float64) {
 				}
 			}
 		}
-		lx := x + 1 + (b.inner-len(b.label))/2
-		for i, r := range b.label {
-			if p := c.at(lx+i, y+1); p != nil {
-				if on {
-					p.ch, p.fg, p.bold = r, oceanAccentFg, true
-				} else {
-					p.ch, p.fg = r, sceneLerp(p.bg, oceanLabel, fade)
+		label := i18n.T(b.label)
+		lx := x + 1 + (b.inner-ansi.StringWidth(label))/2
+		for _, r := range label {
+			if on {
+				lx += c.putRune(lx, y+1, r, oceanAccentFg, oceanAccent, true)
+			} else {
+				bg := sceneRGB{}
+				if p := c.at(lx, y+1); p != nil {
+					bg = p.bg
 				}
+				lx += c.putRune(lx, y+1, r, sceneLerp(bg, oceanLabel, fade), bg, false)
 			}
 		}
 		x += bw + 2

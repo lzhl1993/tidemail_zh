@@ -3,6 +3,9 @@ package ui
 import (
 	"math"
 	"time"
+
+	"github.com/allisonhere/tidemail/internal/i18n"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // Settings → Support, "Café": a neon café at night. String lights sway along
@@ -70,7 +73,7 @@ type cafeLayout struct {
 
 func cafeLayoutFor(w, h int) (cafeLayout, int) {
 	var l cafeLayout
-	l.stack = w < len(cafeBuyLabel)+len(cafeCopyLabel)+12
+	l.stack = w < ansi.StringWidth(i18n.T(cafeBuyLabel))+ansi.StringWidth(i18n.T(cafeCopyLabel))+12
 	contentH := 16
 	if l.stack {
 		contentH += 4
@@ -129,17 +132,18 @@ func (s Settings) renderSupportCafeSection(width int) settingsSectionBody {
 	fade := sceneEase(f, 4, 16)
 	text := func(y int, s string, col sceneRGB, bold bool) int {
 		x := c.textAt(l.cx, y, s, col)
-		for i := range len([]rune(s)) {
+		w := ansi.StringWidth(s)
+		for i := 0; i < w; i++ {
 			if p := c.at(x+i, y); p != nil {
 				p.fg, p.bold = sceneLerp(p.bg, col, fade), bold
 			}
 		}
 		return x
 	}
-	text(l.y0, "Support Tidemail", cafeHeading, true)
-	text(l.y0+2, "Tidemail is free and open source.", cafeText, false)
-	text(l.y0+3, "If it makes email a little better for you,", cafeMuted, false)
-	text(l.y0+4, "you can support continued development.", cafeMuted, false)
+	text(l.y0, i18n.T("Support Tidemail"), cafeHeading, true)
+	text(l.y0+2, i18n.T("Tidemail is free and open source."), cafeText, false)
+	text(l.y0+3, i18n.T("If it makes email a little better for you,"), cafeMuted, false)
+	text(l.y0+4, i18n.T("you can support continued development."), cafeMuted, false)
 
 	// "☕ GitHub Sponsors": the cup is double width, so it's placed by hand and the
 	// name follows it; steam curls off the cup into the blank row above.
@@ -161,13 +165,13 @@ func (s Settings) renderSupportCafeSection(width int) settingsSectionBody {
 		cafeButton(c, l.cx, l.openY, cafeBuyLabel, s.focusedField == open, fade)
 		cafeButton(c, l.cx, l.copyY, cafeCopyLabel, s.focusedField == copyF, fade)
 	} else {
-		bw1, bw2 := len(cafeBuyLabel)+4, len(cafeCopyLabel)+4
+		bw1, bw2 := ansi.StringWidth(i18n.T(cafeBuyLabel))+4, ansi.StringWidth(i18n.T(cafeCopyLabel))+4
 		x := l.cx - (bw1+2+bw2)/2
 		cafeButton(c, x+bw1/2, l.openY, cafeBuyLabel, s.focusedField == open, fade)
 		cafeButton(c, x+bw1+2+bw2/2, l.copyY, cafeCopyLabel, s.focusedField == copyF, fade)
 	}
 	text(l.urlY, link.URL, cafeMuted, false)
-	text(l.thanksY, "Thank you for supporting Tidemail -allie", cafeMuted, false)
+	text(l.thanksY, i18n.T("Thank you for supporting Tidemail -allie"), cafeMuted, false)
 	pulse := 0.5 + 0.5*math.Sin(f*0.22)
 	text(l.heart, "♥", sceneLerp(cafeHeartLo, cafeHeartHi, pulse), true)
 
@@ -286,7 +290,8 @@ func cafeSteamWisps(c *sceneCanvas, f float64, x, y, height int, fade float64) {
 // filled with the accent so keyboard focus reads at a glance, and is drawn
 // at full strength even while the page fades in.
 func cafeButton(c *sceneCanvas, cx, y int, label string, focused bool, fade float64) {
-	bw := len([]rune(label)) + 4
+	label = i18n.T(label)
+	bw := ansi.StringWidth(label) + 4
 	x0 := cx - bw/2
 	if focused {
 		fade = 1
@@ -326,14 +331,31 @@ func cafeButton(c *sceneCanvas, cx, y int, label string, focused bool, fade floa
 			}
 		}
 	}
-	for i, r := range label {
-		if p := c.at(x0+2+i, y+1); p != nil {
+	x := x0 + 2
+	for _, r := range label {
+		w := ansi.StringWidth(string(r))
+		if w <= 0 {
+			continue
+		}
+		if w == 1 {
+			if p := c.at(x, y+1); p != nil {
+				if focused {
+					p.ch, p.fg, p.bold = r, cafeAccentFg, true
+				} else {
+					p.ch, p.fg = r, sceneLerp(p.bg, cafeText, fade)
+				}
+			}
+		} else if p := c.at(x, y+1); p != nil {
 			if focused {
-				p.ch, p.fg, p.bold = r, cafeAccentFg, true
+				c.putWide(x, y+1, r, cafeAccentFg)
+				if q := c.at(x, y+1); q != nil {
+					q.bold = true
+				}
 			} else {
-				p.ch, p.fg = r, sceneLerp(p.bg, cafeText, fade)
+				c.putWide(x, y+1, r, sceneLerp(p.bg, cafeText, fade))
 			}
 		}
+		x += w
 	}
 }
 
