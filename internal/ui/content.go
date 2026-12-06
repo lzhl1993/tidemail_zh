@@ -6,6 +6,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/allisonhere/tidemail/internal/db"
+	"github.com/allisonhere/tidemail/internal/i18n"
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
 )
@@ -155,7 +156,7 @@ func (m Model) renderAttachmentListFor(atts []db.Attachment, width int) string {
 	body := m.styles.ContentBody
 	indent := lipgloss.NewStyle().Background(th.Bg).Render(" ")
 
-	header := accent.Render("── " + strings.ToUpper("Attachments") + " ──")
+	header := accent.Render("── " + i18n.T("Attachments") + " ──")
 	lines := []string{
 		header + dimmed.Render(strings.Repeat("─", max(0, width-ansi.StringWidth(header)))),
 	}
@@ -454,9 +455,9 @@ func (m Model) renderDraftContent(d db.Draft) string {
 	title := m.styles.ContentTitle.Width(paneWidth).
 		Render(truncate(messageListDisplayText(unescapeDisplayText(draftSubject(d))), titleWidth))
 
-	metaStr := "Draft"
+	metaStr := i18n.T("Draft")
 	if !d.UpdatedAt.IsZero() {
-		metaStr += "  Saved: " + d.UpdatedAt.Format("Mon, 02 Jan 2006 15:04")
+		metaStr += "  " + i18n.T("Saved: ") + d.UpdatedAt.Format("Mon, 02 Jan 2006 15:04")
 	}
 	meta := " " + m.styles.ContentMeta.Width(contentWidth).Render(truncate(metaStr, metaWidth))
 
@@ -472,14 +473,14 @@ func (m Model) renderDraftContent(d db.Draft) string {
 		}
 		headerLines = append(headerLines, lipgloss.NewStyle().
 			Background(m.styles.Theme.Bg).Foreground(dim).Width(contentWidth).
-			Render(fmt.Sprintf("  %-5s %s", f.label+":", f.value)))
+			Render(fmt.Sprintf("  %-5s %s", i18n.T(f.label)+":", f.value)))
 	}
 	if len(headerLines) == 0 {
 		// An unaddressed draft still needs to say so, or the pane looks like it
 		// simply failed to load.
 		headerLines = append(headerLines, lipgloss.NewStyle().
 			Background(m.styles.Theme.Bg).Foreground(dim).Width(contentWidth).
-			Render("  To:   (no recipient yet)"))
+			Render(i18n.T("  To:   (no recipient yet)")))
 	}
 	header := strings.Join(headerLines, "\n") + "\n"
 
@@ -757,7 +758,7 @@ func (m Model) renderFullHeaders(msg db.Message, width int) string {
 		if f.value == "" {
 			continue
 		}
-		line := lipgloss.NewStyle().Background(m.styles.Theme.Bg).Foreground(dim).Width(width).Render(fmt.Sprintf("  %-12s %s", f.label+":", f.value))
+		line := lipgloss.NewStyle().Background(m.styles.Theme.Bg).Foreground(dim).Width(width).Render(fmt.Sprintf("  %-12s %s", i18n.T(f.label)+":", f.value))
 		headerLines = append(headerLines, line)
 		if f.label == "Message-ID" {
 			headerLines = append(headerLines, lipgloss.NewStyle().Background(m.styles.Theme.Bg).Width(width).Render(""))

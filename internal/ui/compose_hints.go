@@ -6,6 +6,7 @@ import (
 
 	"github.com/allisonhere/ripple"
 	"github.com/allisonhere/tidemail/internal/config"
+	"github.com/allisonhere/tidemail/internal/i18n"
 	"github.com/charmbracelet/bubbles/textinput"
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
@@ -463,7 +464,7 @@ func renderComposeKeyHint(key, label string, chrome managerChrome) string {
 	case "tab":
 		displayKey = "Tab"
 	}
-	displayLabel := []rune(label)
+	displayLabel := []rune(i18n.T(label))
 	if len(displayLabel) > 0 {
 		displayLabel[0] = unicode.ToUpper(displayLabel[0])
 	}

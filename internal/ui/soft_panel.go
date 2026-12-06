@@ -3,6 +3,7 @@ package ui
 import (
 	"strings"
 
+	"github.com/allisonhere/tidemail/internal/i18n"
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
 )
@@ -104,6 +105,7 @@ func renderSoftPanelBox(inner string, width int, prefix, title string, chrome ma
 // renderSoftRow is the soft-panel sibling of renderFormRow: same column math,
 // but focus is a rail instead of " >" and rows never get a highlight fill.
 func renderSoftRow(label string, focused bool, control string, width, labelW int, chrome managerChrome) string {
+	label = i18n.T(label)
 	labelFg := chrome.muted
 	if focused {
 		labelFg = chrome.text
@@ -121,11 +123,11 @@ func renderSoftRow(label string, focused bool, control string, width, labelW int
 }
 
 func renderSoftToggle(on, focused bool, chrome managerChrome) string {
-	word := "off"
+	word := i18n.T("off")
 	glyphFg := chrome.muted
 	wordFg := chrome.muted
 	if on {
-		word = "on"
+		word = i18n.T("on")
 		glyphFg = chrome.accent
 		wordFg = chrome.text
 	}
@@ -189,7 +191,7 @@ func renderSoftGroupTitle(label string, width int, chrome managerChrome) string 
 	title := lipgloss.NewStyle().
 		Background(chrome.baseBg).
 		Foreground(chrome.accent).
-		Render("  " + truncate(strings.TrimSpace(label), max(1, width-2)))
+		Render("  " + truncate(strings.TrimSpace(i18n.T(label)), max(1, width-2)))
 	return padStyled(title, width, chrome.baseBg)
 }
 
@@ -201,7 +203,13 @@ func renderSoftHints(width int, chrome managerChrome, pairs ...string) string {
 	gap := lipgloss.NewStyle().Background(chrome.baseBg).Render("   ")
 	parts := make([]string, 0, len(pairs)/2)
 	for i := 0; i+1 < len(pairs); i += 2 {
-		part := key.Render(strings.ToLower(pairs[i])) + label.Render(" "+strings.ToLower(pairs[i+1]))
+		desc := pairs[i+1]
+		if !i18n.Has(desc) {
+			desc = strings.ToLower(desc)
+		} else {
+			desc = i18n.T(desc)
+		}
+		part := key.Render(strings.ToLower(pairs[i])) + label.Render(" "+desc)
 		if token, ok := hintClickKey(pairs[i]); ok {
 			part = markHit("hint:"+token, part)
 		}

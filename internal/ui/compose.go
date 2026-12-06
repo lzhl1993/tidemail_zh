@@ -23,6 +23,7 @@ import (
 	"github.com/allisonhere/tidemail/internal/config"
 	"github.com/allisonhere/tidemail/internal/conversation"
 	"github.com/allisonhere/tidemail/internal/db"
+	"github.com/allisonhere/tidemail/internal/i18n"
 	"github.com/allisonhere/tidemail/internal/mailapp"
 	"github.com/allisonhere/tidemail/internal/mailtemplate"
 )
@@ -190,10 +191,10 @@ func NewCompose(acfg config.AccountConfig, accounts []config.AccountConfig, addr
 	}
 	c.toInput = newComposeInput("to@example.com")
 	c.ccInput = newComposeInput("")
-	c.ccInput.Placeholder = "cc (optional)"
+	c.ccInput.Placeholder = i18n.T("cc (optional)")
 	c.bccInput = newComposeInput("")
-	c.bccInput.Placeholder = "bcc (optional)"
-	c.subjectInput = newComposeInput("Subject")
+	c.bccInput.Placeholder = i18n.T("bcc (optional)")
+	c.subjectInput = newComposeInput(i18n.T("Subject"))
 	c.bodyInput = newEditorArea() // wraps per Settings → Editor → Wrap at word boundaries
 	// The compose footer draws the body's Find/Replace bar, so opening search
 	// never takes rows away from the message text.

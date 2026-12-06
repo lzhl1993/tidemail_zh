@@ -2790,7 +2790,7 @@ func renderTagPicker(width int, label, style, ends string, icons, focused bool, 
 	}
 	base := lipgloss.NewStyle().Background(valueBg)
 	room := max(1, width-chevronW-1)
-	value := base.Render(" ") + base.Foreground(chrome.text).Bold(focused).Render(label) + base.Render("  ") + renderTagExample(style, ends, icons, valueBg)
+	value := base.Render(" ") + base.Foreground(chrome.text).Bold(focused).Render(i18n.T(label)) + base.Render("  ") + renderTagExample(style, ends, icons, valueBg)
 	value = truncateStyled(value, room, valueBg)
 	gap := max(1, width-lipgloss.Width(value)-chevronW)
 	return value +
@@ -2989,7 +2989,18 @@ func (s Settings) renderSectionNavRow(width int, label, subtitle string, selecte
 // titleCaseSectionLabel converts an uppercase section label ("DISPLAY", "AI")
 // to its quiet sidebar form ("Display", "AI").
 func titleCaseSectionLabel(label string) string {
-	if label == "" || strings.ToUpper(label) != label {
+	if label == "" {
+		return label
+	}
+	// Only apply the ASCII title-casing to purely ASCII uppercase labels. CJK
+	// (and any other non-ASCII) text has no case and slicing it by byte would
+	// corrupt multi-byte characters, so leave it untouched.
+	for _, r := range label {
+		if r > 127 {
+			return label
+		}
+	}
+	if strings.ToUpper(label) != label {
 		return label
 	}
 	if len([]rune(label)) <= 2 { // acronyms like AI stay uppercase
@@ -3214,7 +3225,7 @@ func hardWrapString(s string, maxW int) []string {
 }
 
 func (s Settings) renderBackLinkRow(focused bool, width int, chrome managerChrome) string {
-	label := "← Back to sections"
+	label := i18n.T("← Back to sections")
 	marker := softRail(chrome, focused, s.sectionDetailBg(chrome))
 	fg := chrome.muted
 	if focused {
@@ -3475,10 +3486,14 @@ func (s Settings) previewConfig(cfg config.Config) config.Config {
 }
 
 func renderSettingsPicker(width int, value string, focused bool, chrome managerChrome) string {
-	return renderSoftPicker(width, value, focused, chrome)
+	return renderSoftPicker(width, i18n.T(value), focused, chrome)
 }
 
 func (s Settings) fieldHint(field settingsField) string {
+	return i18n.T(s.fieldHintEN(field))
+}
+
+func (s Settings) fieldHintEN(field settingsField) string {
 	switch field {
 	case sfImages:
 		return "Auto shows embedded images where supported; Off uses text placeholders. Remote images stay blocked until i."

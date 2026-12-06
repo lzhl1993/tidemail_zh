@@ -98,6 +98,11 @@ func titleWord(s string) string {
 	if s == "" || strings.ToLower(s) != s {
 		return s
 	}
+	for _, r := range s {
+		if r > 127 {
+			return s
+		}
+	}
 	return strings.ToUpper(s[:1]) + strings.ReplaceAll(s[1:], "_", " ")
 }
 
